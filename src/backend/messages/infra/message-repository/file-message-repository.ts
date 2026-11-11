@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { codeOf } from "@ingenioz-it/caits/codeOf";
 import type { DataDirectory } from "@ingenioz-it/caits/di/DataDirectory";
+import { z } from "zod";
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessageRepository } from "#context/domain/port/message-repository/MessageRepository.js";
 
 /** A message, as the file keeps it. */
-type Row = { id: string; text: string };
+const Rows = z.array(z.strictObject({ id: z.string(), text: z.string() }));
+type Row = z.infer<typeof Rows>[number];
 
 /**
  * Keeps the messages in a JSON file of the data folder. A change reads the file, changes the rows, then writes the file: the changes
@@ -56,9 +59,9 @@ export class FileMessageRepository implements MessageRepository {
 
   private async read(): Promise<Row[]> {
     try {
-      return JSON.parse(await readFile(this.path, "utf8")) as Row[];
+      return Rows.parse(JSON.parse(await readFile(this.path, "utf8")));
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+      if (codeOf(error) === "ENOENT") return [];
       throw error;
     }
   }

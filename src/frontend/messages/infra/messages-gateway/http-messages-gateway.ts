@@ -1,10 +1,11 @@
 import type { Fetcher } from "@ingenioz-it/caits/di/Fetcher";
 import { failureOf } from "@ingenioz-it/caits/http/failureOf";
+import { z } from "zod";
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessagesGateway } from "#context/domain/port/messages-gateway/MessagesGateway.js";
 
-/** A message, as the API of the backend gives it. */
-type MessageJson = { id: string; text: string };
+/** The messages, as the API of the backend gives them. */
+const Messages = z.strictObject({ messages: z.array(z.strictObject({ id: z.string(), text: z.string() })) });
 
 const jsonBody = (body: unknown) => ({ headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
@@ -14,7 +15,7 @@ export class HttpMessagesGateway implements MessagesGateway {
 
   async list(): Promise<Message[]> {
     const response = await this.send("/api/messages");
-    return ((await response.json()) as { messages: MessageJson[] }).messages.map(({ id, text }) => new Message(id, text));
+    return Messages.parse(await response.json()).messages.map(({ id, text }) => new Message(id, text));
   }
 
   async add(text: string): Promise<void> {

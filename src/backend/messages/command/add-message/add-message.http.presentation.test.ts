@@ -20,10 +20,11 @@ describe("adding a message over HTTP", () => {
   });
 
   test.for([
-    { scenario: "the text is not a string", requestBody: { text: 5 } },
-    { scenario: "the text is missing", requestBody: {} },
-    { scenario: "the body is null", requestBody: null }
-  ])("refuses the request when $scenario, and tells why", async ({ requestBody }, { app }) => {
+    { scenario: "the text is not a string", requestBody: { text: 5 }, issue: { path: ["text"], message: "The text must be a string." } },
+    { scenario: "the text is missing", requestBody: {}, issue: { path: ["text"], message: "The text must be a string." } },
+    { scenario: "the body is null", requestBody: null, issue: { path: [], message: "Invalid input: expected object, received null" } },
+    { scenario: "the body holds more than a text", requestBody: { text: "Hi", author: "Ada" }, issue: { path: [], message: 'Unrecognized key: "author"' } }
+  ])("refuses the request when $scenario, and tells why", async ({ requestBody, issue }, { app }) => {
     await presentationScenario(app)
       .givenTheRequest("POST", "/api/messages", requestBody)
       .expectTheResponseToBe(422, {
@@ -31,7 +32,7 @@ describe("adding a message over HTTP", () => {
         title: "Invalid request body",
         status: 422,
         detail: "Invalid body",
-        issues: [{ path: ["text"], message: "The text must be a string." }]
+        issues: [issue]
       }, problemHeaders);
   });
 

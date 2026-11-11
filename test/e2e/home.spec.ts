@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "@ingenioz-it/caits/testing/e2e";
 
 test("Given a visitor on the home page, When they copy the prompt for an AI agent, Then the clipboard holds the prompt, and the button tells it", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);

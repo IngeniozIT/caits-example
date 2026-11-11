@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@ingenioz-it/caits/testing/e2e";
 
 const menu = (page: Page) => page.getByRole("navigation", { name: "Main menu" });
 

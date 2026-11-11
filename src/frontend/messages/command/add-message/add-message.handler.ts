@@ -1,4 +1,5 @@
 import type { EventPublisher } from "@ingenioz-it/caits/messaging/EventPublisher";
+import { messageOf } from "@ingenioz-it/caits/messageOf";
 import type { MessagesEvent } from "#context/event/MessagesEvent.js";
 import { MessagesChanged } from "#context/event/MessagesChanged.js";
 import { MessagesChangeFailed } from "#context/event/MessagesChangeFailed.js";
@@ -13,7 +14,7 @@ export class AddMessageHandler {
       await this.gateway.add(command.text);
       this.events.publish(new MessagesChanged());
     } catch (error) {
-      this.events.publish(new MessagesChangeFailed((error as Error).message));
+      this.events.publish(new MessagesChangeFailed(messageOf(error)));
     }
   }
 }

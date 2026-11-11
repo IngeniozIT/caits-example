@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@ingenioz-it/caits/testing/e2e";
 
 const menu = (page: Page) => page.getByRole("navigation", { name: "Main menu" });
 const messages = (page: Page) => page.getByRole("list", { name: "Messages" }).getByRole("listitem");
@@ -6,12 +7,6 @@ const add = async (page: Page, text: string) => {
   await page.getByLabel("New message").fill(text);
   await page.getByRole("button", { name: "Add" }).click();
 };
-
-// Each test starts with no message, also when it runs again: the server keeps the messages of the tests before.
-test.beforeEach(async ({ request }) => {
-  const { messages: kept } = (await (await request.get("/api/messages")).json()) as { messages: { id: string }[] };
-  for (const { id } of kept) await request.delete(`/api/messages/${encodeURIComponent(id)}`);
-});
 
 test("Given a visitor on the home page, When they open the example from the menu, Then the page of the example shows, with its title, and the menu marks it", async ({ page }) => {
   await page.goto("/");
