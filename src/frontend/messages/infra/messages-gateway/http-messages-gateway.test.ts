@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, test, vi } from "@ingenioz-it/caits/testing/frontend/infra";
+import { afterEach, describe, httpScenario, test, vi } from "@ingenioz-it/caits/testing/frontend/infra";
+import { Message } from "#context/domain/entity/Message.js";
 import { describeMessagesGatewayContract } from "#context/domain/port/messages-gateway/MessagesGateway.contract.js";
 import { HttpMessagesGateway } from "./http-messages-gateway.js";
 
@@ -23,33 +24,45 @@ describeMessagesGatewayContract("Http", ({ messages, unavailable, refusal }) => 
 });
 
 describe("HttpMessagesGateway on the wire", () => {
-  const fetcherAnswering = (response: Response) => vi.fn(async (_url: string, _init?: RequestInit) => response);
+  const gateway = httpScenario(fetcher => new HttpMessagesGateway(fetcher));
 
-  test("asks the API through the fetcher it is given", async () => {
-    const fetcher = fetcherAnswering(Response.json({ messages: [] }));
-    await new HttpMessagesGateway(fetcher).list();
-    expect(fetcher).toHaveBeenCalledWith("/api/messages", undefined);
+  test("asks the API for the messages through the fetcher it is given, and reads them", async () => {
+    await gateway
+      .givenTheCall(messages => messages.list())
+      .expectTheRequest("GET", "/api/messages")
+      .givenTheServerReplies(200, { messages: [{ id: "m1", text: "Hello" }] })
+      .expectTheResultToBe([new Message("m1", "Hello")]);
   });
 
   test("posts a new message as JSON", async () => {
-    const fetcher = fetcherAnswering(Response.json({ id: "m1", text: "Hello" }, { status: 201 }));
-    await new HttpMessagesGateway(fetcher).add("Hello");
-    expect(fetcher).toHaveBeenCalledWith("/api/messages", { method: "POST", headers: { "content-type": "application/json" }, body: '{"text":"Hello"}' });
+    await gateway
+      .givenTheCall(messages => messages.add("Hello"))
+      .expectTheRequest("POST", "/api/messages", { text: "Hello" })
+      .givenTheServerReplies(201, { id: "m1", text: "Hello" })
+      .expectTheCallToEnd();
   });
 
   test("puts the new text at the address of the message", async () => {
-    const fetcher = fetcherAnswering(Response.json({ id: "a b", text: "Hello" }));
-    await new HttpMessagesGateway(fetcher).edit("a b", "Hello");
-    expect(fetcher).toHaveBeenCalledWith("/api/messages/a%20b", { method: "PUT", headers: { "content-type": "application/json" }, body: '{"text":"Hello"}' });
+    await gateway
+      .givenTheCall(messages => messages.edit("a b", "Hello"))
+      .expectTheRequest("PUT", "/api/messages/a%20b", { text: "Hello" })
+      .givenTheServerReplies(200, { id: "a b", text: "Hello" })
+      .expectTheCallToEnd();
   });
 
   test("deletes the message at its address", async () => {
-    const fetcher = fetcherAnswering(new Response(null, { status: 204 }));
-    await new HttpMessagesGateway(fetcher).remove("a b");
-    expect(fetcher).toHaveBeenCalledWith("/api/messages/a%20b", { method: "DELETE" });
+    await gateway
+      .givenTheCall(messages => messages.remove("a b"))
+      .expectTheRequest("DELETE", "/api/messages/a%20b")
+      .givenTheServerReplies(204)
+      .expectTheCallToEnd();
   });
 
   test("a failure without an explanation is reported by its status", async () => {
-    await expect(new HttpMessagesGateway(fetcherAnswering(new Response("down", { status: 503 }))).remove("m1")).rejects.toThrow("HTTP 503");
+    await gateway
+      .givenTheCall(messages => messages.remove("m1"))
+      .expectTheRequest("DELETE", "/api/messages/m1")
+      .givenTheServerReplies(503, "down")
+      .expectTheErrorToBe(new Error("HTTP 503"));
   });
 });
