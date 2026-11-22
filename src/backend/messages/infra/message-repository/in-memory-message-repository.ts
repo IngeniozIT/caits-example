@@ -1,7 +1,7 @@
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessageRepository } from "#context/domain/port/message-repository/MessageRepository.js";
 
-/** Keeps the messages in memory: the tests use it instead of the file (see test.di.ts). The ids are message-1, message-2… */
+/** Keeps the messages in memory: the tests use it instead of the file (see di.ts). The ids are message-1, message-2… */
 export class InMemoryMessageRepository implements MessageRepository {
   private rows: { id: string; text: string }[] = [];
   private ids = 0;
