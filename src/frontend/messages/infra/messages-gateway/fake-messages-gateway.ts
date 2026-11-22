@@ -1,7 +1,7 @@
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessagesGateway } from "#context/domain/port/messages-gateway/MessagesGateway.js";
 
-/** Stands for the server in the tests (see test.di.ts). The messages it adds get the ids message-1, message-2… */
+/** Stands for the server in the tests (see di.ts). The messages it adds get the ids message-1, message-2… */
 export class FakeMessagesGateway implements MessagesGateway {
   private held: Message[];
   private added = 0;
