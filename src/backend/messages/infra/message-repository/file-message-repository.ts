@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { codeOf } from "@ingenioz-it/caits/codeOf";
-import type { DataDirectory } from "@ingenioz-it/caits/di/DataDirectory";
 import { z } from "zod";
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessageRepository } from "#context/domain/port/message-repository/MessageRepository.js";
+import type { DataDirectory } from "#context/domain/value-object/DataDirectory.js";
 
 /** A message, as the file keeps it. */
 const Rows = z.array(z.strictObject({ id: z.string(), text: z.string() }));
@@ -21,7 +21,7 @@ export class FileMessageRepository implements MessageRepository {
   private changes: Promise<void> = Promise.resolve();
 
   constructor(directory: DataDirectory, fileName: string) {
-    this.path = join(directory, fileName);
+    this.path = join(directory.path, fileName);
   }
 
   nextId(): Promise<string> {
