@@ -17,7 +17,7 @@ describe("edit message", () => {
     expect(await gateway.list()).toStrictEqual([new Message("m1", "Hello again")]);
   });
 
-  test("a refusal of the server is announced with its reason", async ({ app }) => {
+  test("a refusal of the server is announced with its detail", async ({ app }) => {
     app.use(MessagesGateway, new FakeMessagesGateway([new Message("m1", "Hello")])).refuseWith("A message cannot be empty.");
 
     await applicationScenario(app)

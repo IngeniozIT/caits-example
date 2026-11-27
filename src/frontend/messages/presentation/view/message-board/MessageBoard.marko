@@ -72,7 +72,7 @@ static const announcements = { addition: "Message added.", edit: "Message change
   <await|initial|=loadMessageBoard(frontendOf($global, "messages"))>
     <const/list=viewModel.list ?? initial>
     <if=list.failure>
-      <p role="alert">The messages could not be loaded: ${list.failure}</p>
+      <p role="alert">${list.failure}</p>
     </if>
     <else-if=list.messages.length>
       <ul class="message-board__list" aria-label="Messages">

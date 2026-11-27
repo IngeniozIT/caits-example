@@ -17,7 +17,7 @@ describe("remove message", () => {
     expect(await gateway.list()).toStrictEqual([new Message("m2", "Bye")]);
   });
 
-  test("a refusal of the server is announced with its reason", async ({ app }) => {
+  test("a refusal of the server is announced with its detail", async ({ app }) => {
     app.use(MessagesGateway, new FakeMessagesGateway([new Message("m1", "Hello")])).refuseWith("There is no message with the id m1.");
 
     await applicationScenario(app)

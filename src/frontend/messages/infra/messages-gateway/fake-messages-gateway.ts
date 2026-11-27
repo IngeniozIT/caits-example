@@ -1,3 +1,4 @@
+import { Refusal } from "@ingenioz-it/caits/Refusal";
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessagesGateway } from "#context/domain/port/messages-gateway/MessagesGateway.js";
 
@@ -5,19 +6,19 @@ import type { MessagesGateway } from "#context/domain/port/messages-gateway/Mess
 export class FakeMessagesGateway implements MessagesGateway {
   private held: Message[];
   private added = 0;
-  private failure: string | undefined;
+  private failure: Error | undefined;
   private refusal: string | undefined;
 
   constructor(messages: Message[] = []) { this.held = [...messages]; }
 
-  /** From now on, the server cannot be reached: listing the messages and each change fail, for this reason. */
-  failWith(reason: string): void { this.failure = reason; }
+  /** From now on, the server cannot be reached: listing the messages and each change fail with this error. */
+  failWith(failure: Error): void { this.failure = failure; }
 
-  /** From now on, every change is refused, for this reason. */
-  refuseWith(reason: string): void { this.refusal = reason; }
+  /** From now on, the server refuses every change, with this detail. */
+  refuseWith(detail: string): void { this.refusal = detail; }
 
   list(): Promise<Message[]> {
-    return this.failure === undefined ? Promise.resolve([...this.held]) : Promise.reject(new Error(this.failure));
+    return this.failure === undefined ? Promise.resolve([...this.held]) : Promise.reject(this.failure);
   }
 
   add(text: string): Promise<void> {
@@ -36,8 +37,8 @@ export class FakeMessagesGateway implements MessagesGateway {
   }
 
   private change(apply: () => void): Promise<void> {
-    if (this.failure !== undefined) return Promise.reject(new Error(this.failure));
-    if (this.refusal !== undefined) return Promise.reject(new Error(this.refusal));
+    if (this.failure !== undefined) return Promise.reject(this.failure);
+    if (this.refusal !== undefined) return Promise.reject(new Refusal(this.refusal));
     apply();
     return Promise.resolve();
   }

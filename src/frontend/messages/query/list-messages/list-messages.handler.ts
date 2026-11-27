@@ -1,5 +1,5 @@
 import type { EventPublisher } from "@ingenioz-it/caits/messaging/EventPublisher";
-import { messageOf } from "@ingenioz-it/caits/messageOf";
+import { detailOf } from "@ingenioz-it/caits/Refusal";
 import type { MessagesEvent } from "#context/event/MessagesEvent.js";
 import { MessagesLoaded } from "#context/event/MessagesLoaded.js";
 import { MessagesLoadFailed } from "#context/event/MessagesLoadFailed.js";
@@ -13,7 +13,7 @@ export class ListMessagesHandler {
     try {
       this.events.publish(new MessagesLoaded(await this.gateway.list()));
     } catch (error) {
-      this.events.publish(new MessagesLoadFailed(messageOf(error)));
+      this.events.publish(new MessagesLoadFailed(detailOf(error)));
     }
   }
 }

@@ -1,4 +1,5 @@
 import { afterEach, describe, httpScenario, test, vi } from "@ingenioz-it/caits/testing/frontend/infra";
+import { Refusal } from "@ingenioz-it/caits/Refusal";
 import { Message } from "#context/domain/entity/Message.js";
 import { describeMessagesGatewayContract } from "#context/domain/port/messages-gateway/MessagesGateway.contract.js";
 import { HttpMessagesGateway } from "./http-messages-gateway.js";
@@ -56,6 +57,14 @@ describe("HttpMessagesGateway on the wire", () => {
       .expectTheRequest("DELETE", "/api/messages/a%20b")
       .givenTheServerReplies(204)
       .expectTheCallToEnd();
+  });
+
+  test("a refusal of the server gives the detail of its problem", async () => {
+    await gateway
+      .givenTheCall(messages => messages.add(" "))
+      .expectTheRequest("POST", "/api/messages", { text: " " })
+      .givenTheServerReplies(422, { type: "urn:caits:problem:invalid-message", title: "Invalid message", status: 422, detail: "A message cannot be empty." })
+      .expectTheErrorToBe(new Refusal("A message cannot be empty."));
   });
 
   test("a failure without an explanation is reported by its status", async () => {

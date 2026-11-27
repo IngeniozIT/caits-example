@@ -15,11 +15,11 @@ describe("list messages", () => {
       .expectItToPublish(new MessagesLoaded([new Message("m1", "Hello")]));
   });
 
-  test("a failure of the gateway is announced with its reason", async ({ app }) => {
-    app.use(MessagesGateway, new FakeMessagesGateway()).failWith("HTTP 503");
+  test("a failure that the user cannot correct is announced without a detail", async ({ app }) => {
+    app.use(MessagesGateway, new FakeMessagesGateway()).failWith(new Error("HTTP 503"));
 
     await applicationScenario(app)
       .givenTheDto(new ListMessagesQuery())
-      .expectItToPublish(new MessagesLoadFailed("HTTP 503"));
+      .expectItToPublish(new MessagesLoadFailed(undefined));
   });
 });

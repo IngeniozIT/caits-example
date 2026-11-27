@@ -134,8 +134,8 @@ describe("MessageBoard action → DTO", () => {
     const { events, sent } = await mount();
 
     events.publish(new MessagesLoaded([hello]));
-    events.publish(new MessagesLoadFailed("HTTP 503"));
-    events.publish(new MessagesChangeFailed("HTTP 500"));
+    events.publish(new MessagesLoadFailed(undefined));
+    events.publish(new MessagesChangeFailed(undefined));
     await settle();
 
     expect(sent).toStrictEqual([]);
@@ -157,10 +157,13 @@ describe("MessageBoard store → HTML", () => {
     expect(container.textContent).toContain("No message yet.");
   });
 
-  test("says why the messages could not be loaded", async () => {
-    const { container } = await mount(new MessagesLoadFailed("HTTP 503"));
+  test.for([
+    [undefined, "The messages could not be loaded."],
+    ["The messages are moving to a new server: come back in a minute.", "The messages could not be loaded: The messages are moving to a new server: come back in a minute."]
+  ] as const)("says that the messages could not be loaded, with the detail of a refusal: %j", async ([detail, alert]) => {
+    const { container } = await mount(new MessagesLoadFailed(detail));
 
-    expect(alerts(container)).toEqual(["The messages could not be loaded: HTTP 503"]);
+    expect(alerts(container)).toEqual([alert]);
   });
 
   test("shows the messages that the store holds after a change", async () => {
@@ -213,6 +216,19 @@ describe("MessageBoard store → HTML", () => {
     expect(additionField(container).getAttribute("aria-describedby")).toBe("new-message-error");
     expect(textOf(container.querySelector("#new-message-error"))).toBe("A message cannot be empty.");
     expect(alerts(container)).toEqual(["A message cannot be empty."]);
+  });
+
+  test("an addition that fails for a reason that the user cannot correct is told above the list, not at the field", async () => {
+    const { events, container } = await mount();
+
+    await add(container, "Hello");
+    events.publish(new MessagesChangeFailed(undefined));
+    await settle();
+
+    expect(alerts(container)).toEqual(["The change could not be saved."]);
+    expect(additionField(container).value).toBe("Hello");
+    expect(additionField(container).getAttribute("aria-invalid")).toBeNull();
+    expect(container.querySelector("#new-message-error")).toBeNull();
   });
 
   test("an edit that succeeds closes the editor", async () => {

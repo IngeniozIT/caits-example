@@ -1,5 +1,5 @@
 import type { EventPublisher } from "@ingenioz-it/caits/messaging/EventPublisher";
-import { messageOf } from "@ingenioz-it/caits/messageOf";
+import { detailOf } from "@ingenioz-it/caits/Refusal";
 import type { MessagesEvent } from "#context/event/MessagesEvent.js";
 import { MessagesChanged } from "#context/event/MessagesChanged.js";
 import { MessagesChangeFailed } from "#context/event/MessagesChangeFailed.js";
@@ -14,7 +14,7 @@ export class RemoveMessageHandler {
       await this.gateway.remove(command.id);
       this.events.publish(new MessagesChanged());
     } catch (error) {
-      this.events.publish(new MessagesChangeFailed(messageOf(error)));
+      this.events.publish(new MessagesChangeFailed(detailOf(error)));
     }
   }
 }

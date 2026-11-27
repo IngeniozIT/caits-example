@@ -5,7 +5,7 @@ import { FakeMessagesGateway } from "./fake-messages-gateway.js";
 
 describeMessagesGatewayContract("Fake", ({ messages, unavailable, refusal }) => {
   const gateway = new FakeMessagesGateway(messages);
-  if (unavailable) gateway.failWith("HTTP 503");
+  if (unavailable) gateway.failWith(new Error("HTTP 503"));
   if (refusal !== undefined) gateway.refuseWith(refusal);
   return gateway;
 });
@@ -22,9 +22,9 @@ describe("FakeMessagesGateway", () => {
     expect(await gateway.list()).toStrictEqual([new Message("message-1", "Hello"), new Message("message-2", "Bye")]);
   });
 
-  test("fails to list, and to change, for the reason it is given", async () => {
+  test("fails to list, and to change, with the error it is given", async () => {
     const gateway = new FakeMessagesGateway([new Message("m1", "Hello")]);
-    gateway.failWith("HTTP 503");
+    gateway.failWith(new Error("HTTP 503"));
     await expect(gateway.list()).rejects.toThrow("HTTP 503");
     await expect(gateway.add("Bye")).rejects.toThrow("HTTP 503");
     await expect(gateway.edit("m1", "Hello again")).rejects.toThrow("HTTP 503");

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "@ingenioz-it/caits/testing/frontend/infra";
+import { Refusal } from "@ingenioz-it/caits/Refusal";
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessagesGateway } from "./MessagesGateway.js";
 
@@ -14,12 +15,14 @@ export function describeMessagesGatewayContract(name: string, create: (server: S
       expect(await create({ messages: [new Message("m1", "Hello")] }).list()).toStrictEqual([new Message("m1", "Hello")]);
     });
 
-    test("an unavailable other side is an error, for the list and for each change", async () => {
+    test("an unavailable other side is an error that the user cannot correct, for the list and for each change", async () => {
       const gateway = create({ messages: [new Message("m1", "Hello")], unavailable: true });
       await expect(gateway.list()).rejects.toThrow();
       await expect(gateway.add("Bye")).rejects.toThrow();
       await expect(gateway.edit("m1", "Hello again")).rejects.toThrow();
       await expect(gateway.remove("m1")).rejects.toThrow();
+      await expect(gateway.list()).rejects.not.toBeInstanceOf(Refusal);
+      await expect(gateway.add("Bye")).rejects.not.toBeInstanceOf(Refusal);
     });
 
     test("adds a message: the list then ends with it", async () => {
@@ -40,11 +43,11 @@ export function describeMessagesGatewayContract(name: string, create: (server: S
       expect(await gateway.list()).toStrictEqual([new Message("m2", "Bye")]);
     });
 
-    test("a refusal is an error that carries the reason, and changes nothing", async () => {
+    test("a refusal carries its detail, for the user, and changes nothing", async () => {
       const gateway = create({ messages: [new Message("m1", "Hello")], refusal: "A message cannot be empty." });
-      await expect(gateway.add(" ")).rejects.toThrow("A message cannot be empty.");
-      await expect(gateway.edit("m1", " ")).rejects.toThrow("A message cannot be empty.");
-      await expect(gateway.remove("m1")).rejects.toThrow("A message cannot be empty.");
+      await expect(gateway.add(" ")).rejects.toStrictEqual(new Refusal("A message cannot be empty."));
+      await expect(gateway.edit("m1", " ")).rejects.toStrictEqual(new Refusal("A message cannot be empty."));
+      await expect(gateway.remove("m1")).rejects.toStrictEqual(new Refusal("A message cannot be empty."));
       expect(await textsOf(gateway)).toEqual(["Hello"]);
     });
   });

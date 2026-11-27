@@ -17,11 +17,19 @@ describe("add message", () => {
     expect(await gateway.list()).toStrictEqual([new Message("message-1", "Hello")]);
   });
 
-  test("a refusal of the server is announced with its reason", async ({ app }) => {
+  test("a refusal of the server is announced with its detail", async ({ app }) => {
     app.use(MessagesGateway, new FakeMessagesGateway()).refuseWith("A message cannot be empty.");
 
     await applicationScenario(app)
       .givenTheDto(new AddMessageCommand(" "))
       .expectItToPublish(new MessagesChangeFailed("A message cannot be empty."));
+  });
+
+  test("a failure that the user cannot correct is announced without a detail", async ({ app }) => {
+    app.use(MessagesGateway, new FakeMessagesGateway()).failWith(new Error("HTTP 503"));
+
+    await applicationScenario(app)
+      .givenTheDto(new AddMessageCommand("Hello"))
+      .expectItToPublish(new MessagesChangeFailed(undefined));
   });
 });
