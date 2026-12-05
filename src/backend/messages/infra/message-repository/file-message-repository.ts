@@ -1,28 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 import { codeOf } from "@ingenioz-it/caits/codeOf";
 import { z } from "zod";
 import { Message } from "#context/domain/entity/Message.js";
 import type { MessageRepository } from "#context/domain/port/message-repository/MessageRepository.js";
-import type { DataDirectory } from "#context/domain/value-object/DataDirectory.js";
 
 /** A message, as the file keeps it. */
 const Rows = z.array(z.strictObject({ id: z.string(), text: z.string() }));
 type Row = z.infer<typeof Rows>[number];
 
 /**
- * Keeps the messages in a JSON file of the data folder. A change reads the file, changes the rows, then writes the file: the changes
+ * Keeps the messages in a JSON file. A change reads the file, changes the rows, then writes the file: the changes
  * run one after the other, else two changes read the same file, and the second one writes over the first.
  */
 export class FileMessageRepository implements MessageRepository {
-  private readonly path: string;
   /** The end of the last change: the next change starts after it. */
   private changes: Promise<void> = Promise.resolve();
 
-  constructor(directory: DataDirectory, fileName: string) {
-    this.path = join(directory.path, fileName);
-  }
+  constructor(private readonly path: string) {}
 
   nextId(): Promise<string> {
     return Promise.resolve(randomUUID());
