@@ -1,8 +1,6 @@
-import { Controller, InvalidInputError, problem } from "@ingenioz-it/caits/messaging/Controller";
+import { Controller, InvalidInputError } from "@ingenioz-it/caits/messaging/Controller";
 import type { Request } from "@ingenioz-it/caits/messaging/Request";
 import { z } from "zod";
-import { InvalidMessageError } from "#context/domain/error/InvalidMessageError.js";
-import { MessageNotFoundError } from "#context/domain/error/MessageNotFoundError.js";
 import { EditMessageCommand, type EditMessageOutput } from "./edit-message.dto.js";
 
 /** The id is the last part of the path: /api/messages/{id}. */
@@ -26,11 +24,5 @@ export class EditMessageHttpController extends Controller<EditMessageCommand, Ed
 
   protected toResponse(output: EditMessageOutput): Response {
     return Response.json(output);
-  }
-
-  protected override toErrorResponse(error: unknown, request: Request): Response | Promise<Response> {
-    if (error instanceof InvalidMessageError) return problem(422, "invalid-message", "Invalid message", error.message);
-    if (error instanceof MessageNotFoundError) return problem(404, "message-not-found", "Message not found", error.message);
-    return super.toErrorResponse(error, request);
   }
 }

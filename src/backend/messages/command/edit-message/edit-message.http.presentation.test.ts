@@ -1,6 +1,4 @@
 import { describe, presentationScenario, test } from "@ingenioz-it/caits/testing/backend/presentation";
-import { InvalidMessageError } from "#context/domain/error/InvalidMessageError.js";
-import { MessageNotFoundError } from "#context/domain/error/MessageNotFoundError.js";
 import { EditMessageCommand, EditMessageOutput } from "./edit-message.dto.js";
 
 const problemHeaders = { "content-type": "application/problem+json" };
@@ -35,22 +33,6 @@ describe("editing a message over HTTP", () => {
         detail: "Invalid body",
         issues: [issue]
       }, problemHeaders);
-  });
-
-  test("explains a text that the domain refuses", async ({ app }) => {
-    await presentationScenario(app)
-      .givenTheRequest("PUT", "/api/messages/m1", { text: " " })
-      .expectItToSend(new EditMessageCommand("m1", " "))
-      .givenTheApplicationFails(new InvalidMessageError("A message cannot be empty."))
-      .expectTheResponseToBe(422, { type: "urn:caits:problem:invalid-message", title: "Invalid message", status: 422, detail: "A message cannot be empty." }, problemHeaders);
-  });
-
-  test("answers 404 for a message that does not exist", async ({ app }) => {
-    await presentationScenario(app)
-      .givenTheRequest("PUT", "/api/messages/unknown", { text: "Hello" })
-      .expectItToSend(new EditMessageCommand("unknown", "Hello"))
-      .givenTheApplicationFails(new MessageNotFoundError("unknown"))
-      .expectTheResponseToBe(404, { type: "urn:caits:problem:message-not-found", title: "Message not found", status: 404, detail: "There is no message with the id unknown." }, problemHeaders);
   });
 
   test("reports an unexpected failure as an internal error", async ({ app }) => {

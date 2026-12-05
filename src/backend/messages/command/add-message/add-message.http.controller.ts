@@ -1,7 +1,6 @@
-import { Controller, InvalidInputError, problem } from "@ingenioz-it/caits/messaging/Controller";
+import { Controller, InvalidInputError } from "@ingenioz-it/caits/messaging/Controller";
 import type { Request } from "@ingenioz-it/caits/messaging/Request";
 import { z } from "zod";
-import { InvalidMessageError } from "#context/domain/error/InvalidMessageError.js";
 import { AddMessageCommand, type AddMessageOutput } from "./add-message.dto.js";
 
 /** The body that the API reads: `{ "text": "…" }`, and nothing else. */
@@ -19,10 +18,5 @@ export class AddMessageHttpController extends Controller<AddMessageCommand, AddM
 
   protected toResponse(output: AddMessageOutput): Response {
     return Response.json(output, { status: 201 });
-  }
-
-  protected override toErrorResponse(error: unknown, request: Request): Response | Promise<Response> {
-    if (error instanceof InvalidMessageError) return problem(422, "invalid-message", "Invalid message", error.message);
-    return super.toErrorResponse(error, request);
   }
 }
