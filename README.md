@@ -6,7 +6,7 @@ The small app that `caits init --example` writes: a home page, a menu, and a pag
 npx @ingenioz-it/caits init my-app --example
 ```
 
-[The architecture](https://caits.dev/architecture), on the site of CAITS, follows the app part by part, with the files and the test of each part.
+[The architecture](https://caits.dev/architecture), on the site of CAITS, explains how the app is built: modules that never import each other, the business rules at the center, and the outside services behind ports.
 
 ## What `init` takes from this repository
 
